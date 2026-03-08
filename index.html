@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Когортный анализ стоматологии · МЦ XXI Век</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0f1e; --surface:#111827; --s2:#1a2235; --border:#1e3058;
+    --text:#e2e8f0; --muted:#64748b;
+    --micro:#64748b; --low:#3b82f6; --mid:#10b981; --high:#f59e0b; --vip:#8b5cf6; 
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:14px;line-height:1.6;}
+
+  .header{background:var(--surface);border-bottom:1px solid var(--border);padding:28px 48px;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+  .header h1{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:#fff;line-height:1.2;}
+  .header .sub{color:var(--muted);font-size:12px;margin-top:5px;font-family:'IBM Plex Mono',monospace;}
+  .badges{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .badge{background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:7px 14px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);text-align:center;}
+  .badge strong{display:block;font-size:17px;color:var(--text);font-weight:600;margin-bottom:1px;}
+
+  .main{padding:28px 48px;max-width:1440px;margin:0 auto;}
+  .sec{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--low);margin-bottom:18px;display:flex;align-items:center;gap:12px;}
+  .sec::after{content:'';flex:1;height:1px;background:var(--border);}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px;}
+  .ct{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:14px;font-family:'IBM Plex Mono',monospace;}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;}
+  .g5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;}
+
+  .cc{border-radius:10px;padding:18px;border:1px solid transparent;position:relative;}
+  .cc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:10px 10px 0 0;}
+  .cm{background:rgba(100,116,139,.08);border-color:rgba(100,116,139,.3);} .cm::before{background:var(--micro);}
+  .cl{background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.3);}   .cl::before{background:var(--low);}
+  .cmi{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.3);} .cmi::before{background:var(--mid);}
+  .ch{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.3);}  .ch::before{background:var(--high);}
+  .cv{background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.4);}   .cv::before{background:var(--vip);}
+  .cn{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;margin-bottom:3px;}
+  .cr{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:12px;}
+  .csr{display:flex;justify-content:space-between;margin-bottom:5px;font-size:11px;}
+  .csr .lb{color:var(--muted);}
+  .csr .vl{font-weight:600;font-family:'IBM Plex Mono',monospace;}
+  .csep{border-top:1px solid rgba(255,255,255,.05);margin:9px 0 7px;}
+  .csvc{font-size:10px;color:var(--muted);}
+  .csvc div{margin-bottom:2px;}
+
+  .pbar{display:flex;height:44px;border-radius:8px;overflow:hidden;gap:2px;margin-bottom:10px;}
+  .pseg{display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;}
+  .pleg{display:flex;gap:18px;flex-wrap:wrap;margin-top:6px;}
+  .pleg-i{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);}
+  .pleg-d{width:9px;height:9px;border-radius:2px;}
+
+  .hrow{display:flex;align-items:center;gap:10px;margin-bottom:7px;}
+  .hlbl{width:165px;font-size:11px;color:var(--muted);text-align:right;flex-shrink:0;font-family:'IBM Plex Mono',monospace;}
+  .htrack{flex:1;height:22px;background:var(--s2);border-radius:4px;overflow:hidden;}
+  .hfill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:11px;font-weight:600;font-family:'IBM Plex Mono',monospace;color:rgba(255,255,255,.9);}
+
+  .tbl{width:100%;border-collapse:collapse;font-size:12px;}
+  .tbl th{text-align:left;padding:8px 12px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--muted);border-bottom:1px solid var(--border);font-weight:500;}
+  .tbl th.r{text-align:right;}
+  .tbl td{padding:9px 12px;border-bottom:1px solid rgba(30,48,88,.4);}
+  .tbl td.r{text-align:right;font-family:'IBM Plex Mono',monospace;font-size:11px;}
+  .tbl tr:last-child td{border-bottom:none;}
+  .tbl tr:hover td{background:var(--s2);}
+  .pill{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;font-family:'IBM Plex Mono',monospace;}
+
+  .note{padding:12px 16px;border-radius:8px;font-size:12px;margin-top:12px;line-height:1.6;}
+  .ng{background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.2);color:#34d399;}
+  .np{background:rgba(236,72,153,.07);border:1px solid rgba(236,72,153,.15);color:#f9a8d4;}
+
+  .ins{border-left:3px solid;padding:10px 14px;border-radius:0 8px 8px 0;background:var(--s2);margin-bottom:10px;font-size:12px;}
+  .ins-t{font-weight:600;margin-bottom:3px;font-size:11px;font-family:'IBM Plex Mono',monospace;letter-spacing:.5px;}
+  .ins-b{color:var(--muted);line-height:1.65;}
+
+  .impl-hero{background:linear-gradient(135deg,rgba(236,72,153,.08),rgba(139,92,246,.08));border:1px solid rgba(236,72,153,.3);border-radius:12px;padding:22px;margin-bottom:18px;}
+  .impl-title{font-family:'Playfair Display',serif;font-size:20px;color:#f9a8d4;margin-bottom:4px;}
+  .impl-sub{font-size:12px;color:var(--muted);margin-bottom:14px;}
+  .impl-stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;}
+  .is{background:rgba(0,0,0,.2);border:1px solid rgba(236,72,153,.2);border-radius:8px;padding:11px 16px;font-family:'IBM Plex Mono',monospace;text-align:center;}
+  .is strong{display:block;font-size:19px;color:#f472b6;font-weight:700;}
+  .is span{font-size:10px;color:var(--muted);}
+
+  .strat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:14px;position:relative;overflow:hidden;}
+  .strat::before{content:attr(data-n);position:absolute;right:18px;top:14px;font-family:'Playfair Display',serif;font-size:80px;font-weight:900;color:rgba(255,255,255,.015);line-height:1;}
+  .sl{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:7px;}
+  .st{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;margin-bottom:7px;}
+  .sd{font-size:12px;color:var(--muted);line-height:1.75;margin-bottom:14px;max-width:680px;}
+  .sm-row{display:flex;gap:12px;flex-wrap:wrap;}
+  .sm{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:9px 14px;font-family:'IBM Plex Mono',monospace;font-size:11px;}
+  .sm strong{display:block;font-size:15px;color:var(--text);margin-bottom:1px;}
+  .sm span{color:var(--muted);}
+  .sa{margin-top:14px;font-size:12px;color:var(--muted);}
+
+  .spacer{height:36px;}
+  .footer{border-top:1px solid var(--border);padding-top:18px;display:flex;justify-content:space-between;color:#475569;font-size:11px;font-family:'IBM Plex Mono',monospace;flex-wrap:wrap;gap:8px;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Когортный анализ пациентов<br>стоматологии</h1>
+    <div class="sub">МЦ XXI ВЕК · Стом.Кол28к2 + Колл.6к1 · 2024–2025</div>
+  </div>
+  <div class="badges">
+    <div class="badge"><strong>251.2 М₽</strong>выручка за 2 года</div>
+    <div class="badge"><strong>6 535</strong>уникальных пациентов</div>
+    <div class="badge"><strong>111.7 / 139.5 М₽</strong>2024 / 2025</div>
+    <div class="badge"><strong>+24.8%</strong>рост год к году</div>
+    <div class="badge"><strong>46.0%</strong>общий ретеншн</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="sec">01 · Когорты по уровню LTV</div>
+
+  <div class="card" style="margin-bottom:18px;">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Когорта</th>
+          <th class="r">LTV-диапазон</th>
+          <th class="r">Пациентов</th>
+          <th class="r">% пац.</th>
+          <th class="r">Выручка</th>
+          <th class="r">% выр.</th>
+          <th class="r">Ср. LTV</th>
+          <th class="r">Медиана</th>
+          <th class="r">Визитов</th>
+          <th class="r">Мес. актив.</th>
+          <th class="r">Ретеншн*</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="pill" style="background:rgba(100,116,139,.2);color:#94a3b8;">MICRO</span></td>
+          <td class="r" style="color:var(--muted);">0 – 5 000 ₽</td>
+          <td class="r">2 446</td><td class="r">37.4%</td>
+          <td class="r">5.6 М₽</td><td class="r" style="color:#ef4444;font-weight:700;">2.2%</td>
+          <td class="r">2 297 ₽</td><td class="r">2 000 ₽</td>
+          <td class="r">1.6</td><td class="r">1.1</td>
+          <td class="r" style="color:#ef4444;font-weight:600;">12.6%</td>
+        </tr>
+        <tr>
+          <td><span class="pill" style="background:rgba(59,130,246,.2);color:#60a5fa;">LOW</span></td>
+          <td class="r" style="color:var(--muted);">5 – 15 000 ₽</td>
+          <td class="r">1 317</td><td class="r">20.2%</td>
+          <td class="r">11.6 М₽</td><td class="r" style="color:#f59e0b;font-weight:700;">4.6%</td>
+          <td class="r">8 794 ₽</td><td class="r">8 280 ₽</td>
+          <td class="r">4.5</td><td class="r">1.6</td>
+          <td class="r" style="color:#f59e0b;font-weight:600;">30.7%</td>
+        </tr>
+        <tr>
+          <td><span class="pill" style="background:rgba(16,185,129,.2);color:#34d399;">MID</span></td>
+          <td class="r" style="color:var(--muted);">15 – 40 000 ₽</td>
+          <td class="r">1 155</td><td class="r">17.7%</td>
+          <td class="r">30.4 М₽</td><td class="r" style="color:#10b981;font-weight:700;">12.1%</td>
+          <td class="r">26 343 ₽</td><td class="r">25 500 ₽</td>
+          <td class="r">11.5</td><td class="r">3.0</td>
+          <td class="r" style="color:#10b981;font-weight:600;">60.2%</td>
+        </tr>
+        <tr>
+          <td><span class="pill" style="background:rgba(245,158,11,.2);color:#fbbf24;">HIGH</span></td>
+          <td class="r" style="color:var(--muted);">40 – 100 000 ₽</td>
+          <td class="r">1 006</td><td class="r">15.4%</td>
+          <td class="r">62.9 М₽</td><td class="r" style="color:#f59e0b;font-weight:700;">25.0%</td>
+          <td class="r">62 529 ₽</td><td class="r">59 419 ₽</td>
+          <td class="r">21.8</td><td class="r">5.1</td>
+          <td class="r" style="color:#f59e0b;font-weight:600;">81.0%</td>
+        </tr>
+        <tr style="background:rgba(139,92,246,.04);">
+          <td><span class="pill" style="background:rgba(139,92,246,.2);color:#a78bfa;">VIP</span></td>
+          <td class="r" style="color:var(--muted);">&gt; 100 000 ₽</td>
+          <td class="r">611</td><td class="r">9.3%</td>
+          <td class="r"><strong>140.7 М₽</strong></td><td class="r" style="color:#8b5cf6;font-weight:700;font-size:14px;">56.0%</td>
+          <td class="r">230 236 ₽</td><td class="r">167 670 ₽</td>
+          <td class="r">37.3</td><td class="r">8.6</td>
+          <td class="r" style="color:#a78bfa;font-weight:600;">89.8%</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="margin-top:10px;font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;">
+      * Ретеншн = доля вернувшихся среди пациентов, активных в 2024 году (Micro: 177/1406, Low: 235/765, Mid: 477/793, High: 597/737, VIP: 447/498)
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:28px;">
+    <div class="ct">9.3% пациентов генерируют 56% выручки</div>
+    <div class="pbar">
+      <div class="pseg" style="width:2.2%;background:#475569;font-size:9px;color:#fff;">2%</div>
+      <div class="pseg" style="width:4.6%;background:#3b82f6;color:#fff;">5%</div>
+      <div class="pseg" style="width:12.1%;background:#10b981;color:#fff;">12%</div>
+      <div class="pseg" style="width:25%;background:#f59e0b;color:#1a2235;">25%</div>
+      <div class="pseg" style="flex:1;background:#8b5cf6;color:#fff;font-size:12px;font-weight:700;">VIP · 56% выручки · 9.3% пациентов</div>
+    </div>
+    <div class="pleg">
+      <div class="pleg-i"><div class="pleg-d" style="background:#475569;"></div>Micro — 37% пациентов, 2.2% выручки</div>
+      <div class="pleg-i"><div class="pleg-d" style="background:#3b82f6;"></div>Low — 20%, 4.6%</div>
+      <div class="pleg-i"><div class="pleg-d" style="background:#10b981;"></div>Mid — 18%, 12.1%</div>
+      <div class="pleg-i"><div class="pleg-d" style="background:#f59e0b;"></div>High — 15%, 25.0%</div>
+      <div class="pleg-i"><div class="pleg-d" style="background:#8b5cf6;"></div><strong>VIP — 9.3%, 56.0%</strong></div>
+    </div>
+  </div>
+
+  <div class="g5" style="margin-bottom:28px;">
+    <div class="cc cm">
+      <div class="cn" style="color:#94a3b8;">Micro</div><div class="cr">0 – 5 000 ₽</div>
+      <div class="csr"><span class="lb">Пациентов</span><span class="vl">2 446</span></div>
+      <div class="csr"><span class="lb">из 2024</span><span class="vl">1 406</span></div>
+      <div class="csr"><span class="lb">новых 2025</span><span class="vl">1 040</span></div>
+      <div class="csr"><span class="lb">Ретеншн</span><span class="vl" style="color:#ef4444;">12.6%</span></div>
+      <div class="csep"></div>
+      <div class="csvc">
+        <div>Общая <strong>50%</strong></div>
+        <div>Гигиена <strong>18%</strong></div>
+        <div>Диагностика <strong>16%</strong></div>
+      </div>
+    </div>
+    <div class="cc cl">
+      <div class="cn" style="color:#60a5fa;">Low</div><div class="cr">5 000 – 15 000 ₽</div>
+      <div class="csr"><span class="lb">Пациентов</span><span class="vl">1 317</span></div>
+      <div class="csr"><span class="lb">из 2024</span><span class="vl">765</span></div>
+      <div class="csr"><span class="lb">новых 2025</span><span class="vl">552</span></div>
+      <div class="csr"><span class="lb">Ретеншн</span><span class="vl" style="color:#f59e0b;">30.7%</span></div>
+      <div class="csep"></div>
+      <div class="csvc">
+        <div>Гигиена <strong>30%</strong></div>
+        <div>Терапия <strong>16%</strong></div>
+        <div>Диагностика <strong>16%</strong></div>
+      </div>
+    </div>
+    <div class="cc cmi">
+      <div class="cn" style="color:#34d399;">Mid</div><div class="cr">15 000 – 40 000 ₽</div>
+      <div class="csr"><span class="lb">Пациентов</span><span class="vl">1 155</span></div>
+      <div class="csr"><span class="lb">из 2024</span><span class="vl">793</span></div>
+      <div class="csr"><span class="lb">новых 2025</span><span class="vl">362</span></div>
+      <div class="csr"><span class="lb">Ретеншн</span><span class="vl" style="color:#10b981;">60.2%</span></div>
+      <div class="csep"></div>
+      <div class="csvc">
+        <div>Терапия <strong>36%</strong></div>
+        <div>Гигиена <strong>18%</strong></div>
+        <div>Детская <strong>15%</strong></div>
+      </div>
+    </div>
+    <div class="cc ch">
+      <div class="cn" style="color:#fbbf24;">High</div><div class="cr">40 000 – 100 000 ₽</div>
+      <div class="csr"><span class="lb">Пациентов</span><span class="vl">1 006</span></div>
+      <div class="csr"><span class="lb">из 2024</span><span class="vl">737</span></div>
+      <div class="csr"><span class="lb">новых 2025</span><span class="vl">269</span></div>
+      <div class="csr"><span class="lb">Ретеншн</span><span class="vl" style="color:#f59e0b;">81.0%</span></div>
+      <div class="csep"></div>
+      <div class="csvc">
+        <div>Терапия <strong>41%</strong></div>
+        <div>Детская <strong>18%</strong></div>
+        <div>Гигиена <strong>9%</strong></div>
+      </div>
+    </div>
+    <div class="cc cv">
+      <div class="cn" style="color:#c4b5fd;">VIP</div><div class="cr">&gt; 100 000 ₽</div>
+      <div class="csr"><span class="lb">Пациентов</span><span class="vl">611</span></div>
+      <div class="csr"><span class="lb">из 2024</span><span class="vl">498</span></div>
+      <div class="csr"><span class="lb">новых 2025</span><span class="vl">113</span></div>
+      <div class="csr"><span class="lb">Ретеншн</span><span class="vl" style="color:#a78bfa;">89.8%</span></div>
+      <div class="csep"></div>
+      <div class="csvc">
+        <div>Ортопедия <strong>27%</strong></div>
+        <div>Ортодонтия <strong>20%</strong></div>
+        <div>Имплантация <strong>14%</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">02 · Ретеншн и движение пациентов</div>
+
+  <div class="g2" style="margin-bottom:28px;">
+    <div class="card">
+      <div class="ct">Удержание пациентов 2024 → 2025</div>
+      <div class="hrow"><div class="hlbl">VIP (498 в 2024)</div><div class="htrack"><div class="hfill" style="width:89.8%;background:#8b5cf6;">89.8% · 447 чел.</div></div></div>
+      <div class="hrow"><div class="hlbl">High (737 в 2024)</div><div class="htrack"><div class="hfill" style="width:81%;background:#f59e0b;color:#1a2235;">81.0% · 597 чел.</div></div></div>
+      <div class="hrow"><div class="hlbl">Mid (793 в 2024)</div><div class="htrack"><div class="hfill" style="width:60.2%;background:#10b981;">60.2% · 477 чел.</div></div></div>
+      <div class="hrow"><div class="hlbl">Low (765 в 2024)</div><div class="htrack"><div class="hfill" style="width:30.7%;background:#3b82f6;">30.7% · 235</div></div></div>
+      <div class="hrow"><div class="hlbl">Micro (1406 в 2024)</div><div class="htrack"><div class="hfill" style="width:12.6%;background:#475569;min-width:80px;">12.6%</div></div></div>
+      <div style="margin-top:12px;padding:10px 14px;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);border-radius:8px;font-size:12px;color:#c4b5fd;">
+        Потеряно VIP из 2024: <strong>51 чел.</strong> — их выручка в 2024 составляла <strong>10.2 М₽</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ct">Структура выручки 2025 года</div>
+      <div style="display:flex;gap:12px;margin-bottom:14px;">
+        <div style="flex:1;background:var(--s2);border-radius:8px;padding:14px;text-align:center;border:1px solid var(--border);">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700;color:#10b981;">85.5 М₽</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">от удержанных</div>
+          <div style="font-size:10px;color:#34d399;">61.3% выручки 2025 · 1 933 пациента</div>
+        </div>
+        <div style="flex:1;background:var(--s2);border-radius:8px;padding:14px;text-align:center;border:1px solid var(--border);">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700;color:#3b82f6;">54.0 М₽</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">от новых</div>
+          <div style="font-size:10px;color:#60a5fa;">38.7% выручки 2025 · 2 336 пациентов</div>
+        </div>
+      </div>
+      <div style="background:var(--s2);border-radius:8px;padding:12px 16px;border:1px solid var(--border);font-size:12px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="color:var(--muted);">Ср. выручка с удержанного пациента</span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-weight:600;color:#10b981;">44.2к ₽</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="color:var(--muted);">Ср. выручка с нового пациента</span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-weight:600;color:#3b82f6;">23.1к ₽</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:6px;margin-top:4px;">
+          <span style="color:var(--muted);">Удержанный пациент ценнее нового в</span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-weight:700;color:#fbbf24;">1.9×</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">03 · Имплантация · перекрёст с историей пациентов</div>
+
+  <div class="impl-hero">
+    <div class="impl-title">🔩 204 имплант-пациента · 64.3 М₽ совокупной выручки</div>
+    <div class="impl-sub">Только 30.8% этой суммы — собственно имплантация. 69.2% — сопутствующие услуги тех же пациентов</div>
+    <div class="impl-stats">
+      <div class="is"><strong>204</strong><span>пациентов</span></div>
+      <div class="is"><strong>64.3 М₽</strong><span>полная выручка</span></div>
+      <div class="is"><strong>19.8 М₽</strong><span>имплантация</span></div>
+      <div class="is"><strong>44.5 М₽</strong><span>другие услуги</span></div>
+      <div class="is"><strong>315 000 ₽</strong><span>средний LTV</span></div>
+      <div class="is"><strong>87%</strong><span>попадают в VIP</span></div>
+    </div>
+
+    <div class="g2" style="gap:16px;">
+      <div style="background:rgba(0,0,0,.25);border:1px solid rgba(236,72,153,.2);border-radius:10px;padding:18px;">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1.5px;color:#f472b6;margin-bottom:12px;">ОТКУДА ПРИШЛИ НА ИМПЛАНТАЦИЮ</div>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">
+          <div style="background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:12px 18px;text-align:center;min-width:90px;">
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:700;color:#34d399;">79.4%</div>
+            <div style="font-size:10px;color:var(--muted);">162 пациента</div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);">
+            <div style="color:var(--text);font-weight:600;margin-bottom:3px;">Уже были в клинике до импланта</div>
+            Пришли через терапию, хирургию, диагностику. Доверие сформировано через обычные услуги.
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:12px 18px;text-align:center;min-width:90px;">
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:700;color:#f87171;">20.6%</div>
+            <div style="font-size:10px;color:var(--muted);">42 пациента</div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);">
+            <div style="color:var(--text);font-weight:600;margin-bottom:3px;">Пришли сразу на имплантацию</div>
+            Целевое обращение — рекомендации или прямой поиск.
+          </div>
+        </div>
+      </div>
+
+      <div style="background:rgba(0,0,0,.25);border:1px solid rgba(236,72,153,.2);border-radius:10px;padding:18px;">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1.5px;color:#f472b6;margin-bottom:12px;">СРОК В КЛИНИКЕ ДО ПЕРВОГО ИМПЛАНТА (162 пациента)</div>
+        <div class="hrow"><div class="hlbl">0–3 мес.</div><div class="htrack"><div class="hfill" style="width:37.7%;background:#ec4899;">61 чел. (37.7%)</div></div></div>
+        <div class="hrow"><div class="hlbl">3–6 мес.</div><div class="htrack"><div class="hfill" style="width:22.2%;background:#db2777;">36 (22.2%)</div></div></div>
+        <div class="hrow"><div class="hlbl">6–12 мес.</div><div class="htrack"><div class="hfill" style="width:23.5%;background:#be185d;">38 (23.5%)</div></div></div>
+        <div class="hrow"><div class="hlbl">12–18 мес.</div><div class="htrack"><div class="hfill" style="width:9.9%;background:#9d174d;min-width:55px;font-size:10px;">16 (9.9%)</div></div></div>
+        <div class="hrow"><div class="hlbl">18–24 мес.</div><div class="htrack"><div class="hfill" style="width:6.8%;background:#831843;min-width:44px;font-size:10px;">11</div></div></div>
+        <div style="margin-top:8px;font-size:11px;color:#f472b6;font-family:'IBM Plex Mono',monospace;">Медиана: 5 месяцев · Среднее: 6.7 месяцев</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2" style="margin-bottom:28px;gap:18px;">
+    <div class="card">
+      <div class="ct">Что имплант-пациенты делали ДО первого импланта</div>
+      <table class="tbl">
+        <thead><tr><th>Услуга</th><th class="r">% пациентов</th><th class="r">Выручка до</th></tr></thead>
+        <tbody>
+          <tr><td>Общая стоматология</td><td class="r" style="color:#f472b6;font-weight:700;">85.8%</td><td class="r">742 к₽</td></tr>
+          <tr><td>Диагностические исследования</td><td class="r" style="color:#f472b6;font-weight:600;">75.9%</td><td class="r">431 к₽</td></tr>
+          <tr><td>Терапевтическая</td><td class="r" style="color:#ec4899;">51.2%</td><td class="r">3.3 М₽</td></tr>
+          <tr><td>Хирургическая</td><td class="r" style="color:#db2777;">44.4%</td><td class="r">791 к₽</td></tr>
+          <tr><td>Гигиена и профилактика</td><td class="r">36.4%</td><td class="r">405 к₽</td></tr>
+          <tr><td>Ортодонтия</td><td class="r">24.7%</td><td class="r">1.3 М₽</td></tr>
+          <tr><td>Ортопедия</td><td class="r">19.1%</td><td class="r">1.4 М₽</td></tr>
+        </tbody>
+      </table>
+      <div class="note np">Хирургия (44%) и диагностика (76%) — главные «ворота» в имплантацию. Пациент после удаления зуба максимально готов к предложению в первые дни.</div>
+    </div>
+
+    <div class="card">
+      <div class="ct">Полная структура выручки имплант-пациентов</div>
+      <table class="tbl">
+        <thead><tr><th>Услуга</th><th class="r">Выручка</th><th class="r">%</th></tr></thead>
+        <tbody>
+          <tr><td>Ортопедическая (коронки)</td><td class="r">27.5 М₽</td><td class="r" style="color:#f59e0b;font-weight:700;">42.8%</td></tr>
+          <tr style="background:rgba(236,72,153,.05);"><td>Имплантация</td><td class="r" style="color:#f472b6;">19.8 М₽</td><td class="r" style="color:#f472b6;font-weight:700;">30.8%</td></tr>
+          <tr><td>Терапевтическая</td><td class="r">6.6 М₽</td><td class="r">10.3%</td></tr>
+          <tr><td>Ортодонтия</td><td class="r">2.5 М₽</td><td class="r">3.9%</td></tr>
+          <tr><td>Хирургическая</td><td class="r">1.7 М₽</td><td class="r">2.7%</td></tr>
+          <tr><td>Анестезия</td><td class="r">1.6 М₽</td><td class="r">2.5%</td></tr>
+          <tr><td>Прочее</td><td class="r">4.6 М₽</td><td class="r">7.1%</td></tr>
+          <tr style="background:rgba(16,185,129,.05);"><td><strong>Итого</strong></td><td class="r"><strong>64.3 М₽</strong></td><td class="r" style="color:#34d399;font-weight:700;">100%</td></tr>
+        </tbody>
+      </table>
+      <div class="note ng">Имплантация — триггер, а не весь доход. Ортопедия на коронки (42.8%) превышает саму имплантацию (30.8%).</div>
+    </div>
+  </div>
+
+  <div class="sec">04 · Паттерны потребления</div>
+
+  <div class="g3" style="margin-bottom:28px;">
+    <div class="card">
+      <div class="ct">Гигиена — конвертер в Low/Mid</div>
+      <div class="ins" style="border-color:#3b82f6;">
+        <div class="ins-t" style="color:#60a5fa;">Low-когорта: гигиена = 30% выручки</div>
+        <div class="ins-b">В Low гигиена — крупнейшая статья. Пациент на систематической гигиене 2× в год накапливает визиты, получает план лечения, переходит в Mid.</div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);">Действие: записывать на следующую гигиену прямо в кресле — не «звоните через 6 месяцев».</div>
+    </div>
+    <div class="card">
+      <div class="ct">Детская стоматология = семья = удержание</div>
+      <div class="ins" style="border-color:#10b981;">
+        <div class="ins-t" style="color:#34d399;">Mid/High: детская 15–18% · ретеншн 60–81%</div>
+        <div class="ins-b">Семейные пациенты удерживаются значительно лучше. Детская стоматология появляется в Mid и High, создавая множество точек привязки к клинике.</div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);">Действие: семейные пакеты — «приведи ребёнка» как инструмент удержания взрослого.</div>
+    </div>
+    <div class="card">
+      <div class="ct">Хирургия → Имплантация</div>
+      <div class="ins" style="border-color:#ec4899;">
+        <div class="ins-t" style="color:#f472b6;">44% имплант-пациентов прошли хирургию до</div>
+        <div class="ins-b">60% перехода в имплантацию происходит в первые 6 месяцев после первого визита. После удаления зуба — окно предложения: 48 часов.</div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);">Действие: протокол хирурга — после каждого удаления предлагает консультацию имплантолога.</div>
+    </div>
+  </div>
+
+  <div class="sec">05 · Стратегия роста выручки</div>
+
+  <div style="background:rgba(59,130,246,.05);border:1px solid rgba(59,130,246,.15);border-radius:12px;padding:16px 20px;margin-bottom:18px;font-size:13px;line-height:1.75;">
+    Удержанный пациент ценнее нового в <strong>1.9×</strong>. VIP-ретеншн высокий (89.8%). Главная «дыра» — отток в Micro/Low (87% и 69%). Рост = апгрейд существующих + остановить отток снизу + системный путь к имплантации.
+  </div>
+
+  <div class="strat" data-n="1" style="border-color:rgba(236,72,153,.3);">
+    <div class="sl" style="color:#f472b6;">#1 · Хирургия → Имплантация</div>
+    <div class="st" style="color:#f9a8d4;">Систематизировать передачу: хирург → имплантолог</div>
+    <div class="sd">79% имплант-пациентов уже были в клинике. После удаления зуба нет системного протокола предложения. Если 25% хирургических пациентов конвертировать в имплантацию — +50 новых имплант-пациентов/год. Имплант-пациент в 5× ценнее среднего.</div>
+    <div class="sm-row">
+      <div class="sm"><strong style="color:#f472b6;">44%</strong><span>имплант-пациентов через хирургию</span></div>
+      <div class="sm"><strong style="color:#f472b6;">~50 новых</strong><span>при 25% конверсии</span></div>
+      <div class="sm"><strong style="color:#10b981;">+15–20 М₽</strong><span>потенциал / год</span></div>
+      <div class="sm"><strong>315к ₽</strong><span>средний LTV</span></div>
+    </div>
+    <div class="sa"><strong style="color:#f9a8d4;">Действия:</strong> Скрипт хирурга после каждого удаления · Запись к имплантологу в течение 7 дней · 3D-визуализация результата · Рассрочка без первого взноса.</div>
+  </div>
+
+  <div class="strat" data-n="2" style="border-color:rgba(245,158,11,.3);">
+    <div class="sl" style="color:#fbbf24;">#2 · High → VIP · Ортопедия и ортодонтия</div>
+    <div class="st" style="color:#fbbf24;">Конвертировать 15% High-пациентов через «большое» лечение</div>
+    <div class="sd">1 006 High-пациентов: 21.8 визитов, ретеншн 81% — они доверяют клинике. В VIP ортопедия + ортодонтия = 47% выручки. Нужен ортопедический скрининг при каждом визите. 150 апгрейдов = +25 М₽.</div>
+    <div class="sm-row">
+      <div class="sm"><strong style="color:#fbbf24;">1 006</strong><span>High-пациентов</span></div>
+      <div class="sm"><strong style="color:#fbbf24;">81.0%</strong><span>уже лояльны</span></div>
+      <div class="sm"><strong style="color:#10b981;">+25 М₽</strong><span>при 15% конверсии в VIP</span></div>
+      <div class="sm"><strong>×3.7</strong><span>рост LTV</span></div>
+    </div>
+    <div class="sa"><strong style="color:#fbbf24;">Действия:</strong> Ортопедический скрининг при каждом визите · Комплексный план «Восстановление улыбки» · Поэтапная рассрочка · Визуализация до/после.</div>
+  </div>
+
+  <div class="strat" data-n="3" style="border-color:rgba(16,185,129,.3);">
+    <div class="sl" style="color:#34d399;">#3 · Mid → High · Семейные программы</div>
+    <div class="st" style="color:#34d399;">Активировать семейный потенциал Mid-когорты</div>
+    <div class="sd">В Mid детская стоматология = 15% — семьи с детьми. Ретеншн 60.2%. Семья (взрослый + дети) легко переходит в High при добавлении ортодонтии или системного лечения. 362 новых Mid-пациента 2025 — горячая аудитория.</div>
+    <div class="sm-row">
+      <div class="sm"><strong style="color:#34d399;">1 155</strong><span>Mid-пациентов</span></div>
+      <div class="sm"><strong style="color:#34d399;">60.2%</strong><span>уже возвращаются</span></div>
+      <div class="sm"><strong style="color:#10b981;">+15 М₽</strong><span>при 20% апгрейде в High</span></div>
+      <div class="sm"><strong>×2.4</strong><span>рост LTV</span></div>
+    </div>
+    <div class="sa"><strong style="color:#34d399;">Действия:</strong> Пакет «Здоровая семья» (взрослый + дети, год) · Детский план профилактики ежеквартально · Cross-sell: после детского визита — ортодонтия родителям.</div>
+  </div>
+
+  <div class="strat" data-n="4" style="border-color:rgba(59,130,246,.3);">
+    <div class="sl" style="color:#60a5fa;">#4 · Остановить отток Micro/Low · Onboarding</div>
+    <div class="st" style="color:#60a5fa;">87% Micro и 69% Low не возвращаются</div>
+    <div class="sd">2 336 новых пациентов пришло в 2025. Без onboarding большинство уйдёт после первого визита. 30% конверсия в Low/Mid = +15 М₽. Критическое окно — первые 90 дней.</div>
+    <div class="sm-row">
+      <div class="sm"><strong style="color:#60a5fa;">2 336</strong><span>новых в 2025</span></div>
+      <div class="sm"><strong style="color:#60a5fa;">90 дней</strong><span>критическое окно</span></div>
+      <div class="sm"><strong style="color:#10b981;">+15 М₽</strong><span>при 30% конверсии</span></div>
+    </div>
+    <div class="sa"><strong style="color:#60a5fa;">Действия:</strong> Обязательный план лечения на первом визите · Запись на гигиену прямо в кресле · SMS через 14 дней · Врач не завершает визит без следующей записи.</div>
+  </div>
+
+  <div class="strat" data-n="5" style="border-color:rgba(139,92,246,.3);">
+    <div class="sl" style="color:#a78bfa;">#5 · VIP-ретеншн · Точная настройка</div>
+    <div class="st" style="color:#c4b5fd;">Поднять ретеншн VIP с 89.8% до 95%+</div>
+    <div class="sd">51 ушедший VIP-пациент — 10.2 М₽ выручки 2024, которые не вернулись. При LTV 230к каждый удержанный VIP критически ценен. Цель — 95%+ через персонализированное ведение.</div>
+    <div class="sm-row">
+      <div class="sm"><strong style="color:#a78bfa;">51 чел.</strong><span>ушедших VIP из 2024</span></div>
+      <div class="sm"><strong style="color:#a78bfa;">10.2 М₽</strong><span>их выручка 2024</span></div>
+      <div class="sm"><strong style="color:#10b981;">+5–10 М₽</strong><span>при ретеншн 95%</span></div>
+    </div>
+    <div class="sa"><strong style="color:#c4b5fd;">Действия:</strong> Персональный звонок врача через 3 мес. после завершения курса · Годовой план с «дельта-услугами» · Программа лояльности.</div>
+  </div>
+
+  <div class="sec">06 · Потенциальный финансовый эффект</div>
+
+  <div class="card">
+    <div class="ct">База 2025 = 139.5 М₽/год</div>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>№</th><th>Инициатива</th><th>Механика</th>
+          <th class="r">Потенциал / год</th><th class="r">Сложность</th><th class="r">Срок</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="pill" style="background:rgba(236,72,153,.2);color:#f472b6;">#1</span></td>
+          <td>Хирургия → Имплантация</td>
+          <td>Протокол + имплантолог за 7 дней</td>
+          <td class="r" style="color:#10b981;font-weight:700;">+15–20 М₽</td>
+          <td class="r"><span style="color:#f59e0b;">Средняя</span></td>
+          <td class="r">3–6 мес.</td>
+        </tr>
+        <tr>
+          <td><span class="pill" style="background:rgba(245,158,11,.2);color:#fbbf24;">#2</span></td>
+          <td>High → VIP</td>
+          <td>Ортопедический скрининг + план</td>
+          <td class="r" style="color:#10b981;font-weight:700;">+25 М₽</td>
+          <td class="r"><span style="color:#f59e0b;">Средняя</span></td>
+          <td class="r">6–12 мес.</td>
+        </tr>
+        <tr>
+          <td><span class="pill" style="background:rgba(16,185,129,.2);color:#34d399;">#3</span></td>
+          <td>Mid → High</td>
+          <td>Семейные пакеты</td>
+          <td class="r" style="color:#10b981;font-weight:700;">+15 М₽</td>
+          <td class="r"><span style="color:#f59e0b;">Средняя</span></td>
+          <td class="r">3–9 мес.</td>
+        </tr>
+        <tr>
+          <td><span class="pill" style="background:rgba(59,130,246,.2);color:#60a5fa;">#4</span></td>
+          <td>Onboarding новых</td>
+          <td>90-дневная программа конверсии</td>
+          <td class="r" style="color:#10b981;font-weight:700;">+15 М₽</td>
+          <td class="r"><span style="color:#ef4444;">Высокая</span></td>
+          <td class="r">6–12 мес.</td>
+        </tr>
+        <tr>
+          <td><span class="pill" style="background:rgba(139,92,246,.2);color:#a78bfa;">#5</span></td>
+          <td>VIP-ретеншн 89.8%→95%</td>
+          <td>Персональное ведение</td>
+          <td class="r" style="color:#10b981;font-weight:700;">+5–10 М₽</td>
+          <td class="r"><span style="color:#10b981;">Низкая</span></td>
+          <td class="r">1–3 мес.</td>
+        </tr>
+        <tr style="background:rgba(16,185,129,.05);">
+          <td colspan="3" style="text-align:right;font-weight:700;font-family:'IBM Plex Mono',monospace;color:#fff;font-size:13px;">Итого потенциал:</td>
+          <td class="r" style="color:#10b981;font-size:18px;font-weight:700;font-family:'Playfair Display',serif;">+75–85 М₽/год</td>
+          <td class="r" style="color:#34d399;" colspan="2">+54–61% к базе 2025</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="note ng" style="margin-top:14px;">
+      Только приоритеты #1 и #2 (хирургия→имплант + High→VIP) дают +40–45 М₽ без изменения потока новых пациентов. Клиника уже показывает +24.8% органического роста — хорошая основа для системных улучшений.
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+  <div class="footer">
+    <span>МЦ XXI ВЕК · Когортный анализ стоматологии</span>
+    <span>6 535 пациентов · 251.2 М₽ · 2024–2025</span>
+    <span>Ретеншн = удержанные ÷ активные в 2024</span>
+  </div>
+  <div class="spacer"></div>
+
+</div>
+</body>
+</html>
